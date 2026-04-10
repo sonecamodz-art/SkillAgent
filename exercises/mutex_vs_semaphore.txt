@@ -1,0 +1,9 @@
+type: general
+problem:
+    Explain the difference between a mutex and a semaphore.
+    When would you use each one?
+expected:
+    A good answer covers: mutual exclusion vs counting,
+    ownership (mutex is owned by the thread that locked it, semaphore is not),
+    use cases (mutex for protecting a single resource, semaphore for
+    limiting concurrent access to N resources or signalling between threads)

@@ -1,0 +1,23 @@
+{
+  "name": "structured_quadratic_solving",
+  "description": "A step-by-step strategy for solving quadratic equations by explicitly separating coefficient identification, discriminant calculation, and root derivation to ensure parseable output.",
+  "tags": [
+    "quadratic_equations",
+    "algebra",
+    "math_solving",
+    "output_formatting"
+  ],
+  "problem_type": "math",
+  "strategy": "1. Identify coefficients a, b, and c from the standard form ax² + bx + c = 0.\n2. Calculate the discriminant using b² - 4ac.\n3. Apply the quadratic formula to find both roots separately.\n4. Simplify fractions for the final result.\n5. Present the final answer as a clean, comma-separated list of values (e.g., '3, 1/2') without complex LaTeX or special characters to ensure automated parsing succeeds.",
+  "key_insight": "Automated grading systems fail on malformed strings; the highest performance is achieved by decoupling the calculation logic from the formatting logic and outputting a plain, comma-separated list of simplified roots.",
+  "common_mistakes": "Using raw LaTeX delimiters (\\frac) in the final answer string, including excessive whitespace, or providing a malformed list of numbers and symbols that causes Sympify parsing errors.",
+  "score_history": {
+    "initial": 0.1,
+    "final": 1.0,
+    "improvement": 0.9
+  },
+  "use_count": 2,
+  "id": "b0afba62",
+  "created_at": "2026-04-10T02:47:53.859728+00:00",
+  "updated_at": "2026-04-10T13:43:20.452206+00:00"
+}

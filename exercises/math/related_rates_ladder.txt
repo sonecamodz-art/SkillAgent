@@ -1,0 +1,7 @@
+type: math
+problem:
+    A ladder 10 feet long rests against a vertical wall. The bottom of
+    the ladder slides away from the wall at 1 ft/s. How fast is the top
+    of the ladder sliding down the wall when the bottom is 6 feet from
+    the wall? Give the answer in ft/s as a decimal.
+expected: -0.75

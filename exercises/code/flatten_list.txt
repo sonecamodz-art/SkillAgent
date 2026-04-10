@@ -1,0 +1,5 @@
+type: code
+problem:
+    Write a Python program that recursively flattens a nested list.
+    Test it on [[1, [2, 3]], [4, [5, [6]]]] and print the flattened result.
+expected: [1, 2, 3, 4, 5, 6]

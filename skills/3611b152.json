@@ -1,0 +1,30 @@
+{
+  "name": "determinant_calculation_strategy",
+  "description": "Calculates the determinant of any square matrix using cofactor expansion or row reduction.",
+  "tags": [
+    "linear_algebra",
+    "matrices",
+    "determinants",
+    "math"
+  ],
+  "problem_type": "math",
+  "strategy": [
+    "Identify the dimensions of the matrix to determine the appropriate method (e.g., cofactor expansion for 3x3, row reduction for larger matrices).",
+    "If using cofactor expansion, select the row or column with the most zeros to minimize calculations.",
+    "Expand the determinant along the chosen row or column, applying the formula: sum of (element * cofactor) for each term.",
+    "Carefully track the alternating signs (+/-) for each term in the expansion based on the position of the element.",
+    "Compute the determinants of the resulting sub-matrices (minors) recursively or directly.",
+    "Sum the calculated terms to find the final determinant value."
+  ],
+  "key_insight": "Expanding along a row or column with the maximum number of zeros significantly reduces computational complexity and minimizes arithmetic errors.",
+  "common_mistakes": "Ignoring the alternating sign pattern (+/-) during cofactor expansion and making arithmetic errors when calculating the determinants of the minor sub-matrices.",
+  "score_history": {
+    "initial": 0.05,
+    "final": 1.0,
+    "improvement": 0.95
+  },
+  "use_count": 0,
+  "id": "3611b152",
+  "created_at": "2026-04-10T12:13:53.038273+00:00",
+  "updated_at": "2026-04-10T12:13:53.038273+00:00"
+}

@@ -1,0 +1,29 @@
+{
+  "name": "manual_fifo_eviction_for_lru",
+  "description": "This skill handles implementing LRU caches by manually simulating a queue to evict the oldest entry when capacity is full.",
+  "tags": [
+    "data_structures",
+    "cache",
+    "algorithm",
+    "implementation"
+  ],
+  "problem_type": "code",
+  "strategy": [
+    "Initialize a dictionary to store key-value pairs and a separate list to maintain the insertion order of keys.",
+    "On every 'get' operation, if the key exists, remove it from the order list and re-insert it at the end to mark it as recently used.",
+    "On every 'put' operation, if the key exists, update the value and re-insert it at the end of the order list.",
+    "If the cache is at full capacity and the new key is not present, identify the key at the front of the order list (the oldest), remove it from both the dictionary and the list.",
+    "Insert the new key-value pair into the dictionary and append the new key to the end of the order list."
+  ],
+  "key_insight": "When a standard dictionary or hash map is used for the cache, a separate ordered list (or array) is required to efficiently track which specific item was added first, as the dictionary's insertion order alone does not support constant-time removal of the oldest item during eviction.",
+  "common_mistakes": "Using only a dictionary without a secondary structure to track order results in O(N) complexity for eviction, which can be incorrect or too slow for large capacities. Another mistake is failing to update the access order on 'get' operations, causing the cache to evict recently accessed items instead of the least recently used ones.",
+  "score_history": {
+    "initial": 0.1,
+    "final": 1.0,
+    "improvement": 0.9
+  },
+  "use_count": 1,
+  "id": "10b85f5b",
+  "created_at": "2026-04-10T05:46:55.549463+00:00",
+  "updated_at": "2026-04-10T13:44:27.613783+00:00"
+}

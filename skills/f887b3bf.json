@@ -1,0 +1,35 @@
+{
+  "name": "convert_latex_to_sympy_syntax",
+  "description": "Handles parsing errors caused by mixing LaTeX notation with Python syntax when submitting mathematical expressions to symbolic solvers.",
+  "tags": [
+    "math",
+    "sympy",
+    "parsing",
+    "syntax",
+    "latex"
+  ],
+  "problem_type": "math",
+  "strategy": [
+    "Identify the target syntax requirements of the evaluation system (e.g., Sympy requires Python syntax, not LaTeX).",
+    "Replace LaTeX structural elements with Python equivalents: use 'log(x)' instead of '\\ln(x)', use '*' for multiplication, and use '/' for division.",
+    "Remove all backslash escape characters used in LaTeX commands (e.g., remove '\\ln', '\\frac') as they are invalid in Python string contexts.",
+    "Ensure exponents are written using '**' operator instead of LaTeX's '^' notation.",
+    "Construct the final string using standard Python arithmetic operators and function calls compatible with the target library."
+  ],
+  "key_insight": "The evaluation system expects valid Python code strings, not LaTeX strings; backslashes in LaTeX commands (like \\ln or \\frac) are interpreted as Python escape sequences, causing SyntaxErrors that must be resolved by switching to native Python function names and operators.",
+  "common_mistakes": [
+    "Submitting LaTeX strings with backslashes (e.g., '\\ln(x)') which the parser treats as invalid escape characters.",
+    "Using LaTeX fraction syntax '\\frac{a}{b}' instead of Python's 'a/b'.",
+    "Failing to replace LaTeX exponent notation '^n' with Python's '**n'.",
+    "Omitting explicit multiplication operators '*' between variables and functions."
+  ],
+  "score_history": {
+    "initial": 0.1,
+    "final": 1.0,
+    "improvement": 0.9
+  },
+  "use_count": 3,
+  "id": "f887b3bf",
+  "created_at": "2026-04-10T03:36:39.221696+00:00",
+  "updated_at": "2026-04-10T13:44:27.614785+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "explicit_multiplication_operator_inclusion",
+  "description": "Ensures symbolic math expressions include explicit multiplication operators (*) to prevent rendering errors and match expected string formats.",
+  "tags": [
+    "symbolic_math",
+    "syntax_validation",
+    "string_matching",
+    "integration"
+  ],
+  "problem_type": "math",
+  "strategy": "1. Construct the symbolic expression using standard programming syntax where multiplication between variables and functions (e.g., x*cos(x)) must be explicitly written with an asterisk (*). 2. Avoid implicit multiplication (e.g., xcos(x)) as this often causes parsing failures or string mismatch errors in automated comparison systems. 3. When defining the final answer, ensure the string representation strictly adheres to the format requiring explicit operators, even if mathematical notation omits them. 4. Validate the constructed expression against the expected output format before submission.",
+  "key_insight": "Implicit multiplication (writing 'xcos(x)' instead of 'x*cos(x)') is frequently stripped or misinterpreted by symbolic comparison engines, causing a 'Symbolic expressions differ' error; explicitly including the '*' operator ensures the string representation matches the expected output exactly.",
+  "common_mistakes": "Assuming that standard mathematical notation (implicit multiplication) is compatible with all symbolic comparison systems; failing to check if the evaluation environment requires explicit operators for string equality checks.",
+  "score_history": {
+    "initial": 0.1,
+    "final": 1.0,
+    "improvement": 0.9
+  },
+  "use_count": 2,
+  "id": "41b873b7",
+  "created_at": "2026-04-10T12:35:13.466347+00:00",
+  "updated_at": "2026-04-10T13:43:20.452206+00:00"
+}

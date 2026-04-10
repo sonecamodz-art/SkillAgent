@@ -1,0 +1,11 @@
+type: code
+problem:
+    Write a Python program that counts the frequency of each word in
+    the string "the cat sat on the mat the cat". Print the result as
+    a sorted list of "word:count" pairs, one per line, alphabetically.
+expected:
+    cat:2
+    mat:1
+    on:1
+    sat:1
+    the:3

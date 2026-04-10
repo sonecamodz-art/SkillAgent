@@ -1,0 +1,6 @@
+type: code
+problem:
+    Write a Python program that finds two numbers in a list that add up
+    to a target. Given list = [2, 7, 11, 15] and target = 18, print the
+    indices of the two numbers that sum to the target.
+expected: [1, 2]

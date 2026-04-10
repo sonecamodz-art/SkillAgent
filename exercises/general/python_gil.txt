@@ -1,0 +1,14 @@
+type: general
+problem:
+    What is Python's Global Interpreter Lock (GIL)? Why does it exist,
+    what problems does it cause, and how do developers work around it?
+expected:
+    A good answer covers: the GIL is a mutex that prevents multiple
+    native threads from executing Python bytecode simultaneously in
+    CPython. It exists because CPython's memory management (reference
+    counting) is not thread-safe. Problem: true parallelism is impossible
+    for CPU-bound tasks with threads. Workarounds: use multiprocessing
+    (separate processes, each with their own GIL), use async/await for
+    I/O-bound concurrency, use C extensions that release the GIL (numpy),
+    or use alternative runtimes like PyPy or Jython. Should mention that
+    I/O-bound code is less affected since GIL is released during I/O waits.

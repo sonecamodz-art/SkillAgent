@@ -1,0 +1,5 @@
+type: code
+problem:
+    Write a Python program that checks whether a string of parentheses,
+    brackets, and braces is balanced. Test it on "({[]})" and print True or False.
+expected: True

@@ -1,0 +1,3 @@
+type: math
+problem: Find the derivative of f(x) = x^3 * sin(x) using the product rule
+expected: 3*x**2*sin(x) + x**3*cos(x)

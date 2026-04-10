@@ -1,0 +1,13 @@
+type: general
+problem:
+    Explain ACID properties in database transactions. For each property,
+    give a real-world scenario where violating it would cause a serious problem.
+expected:
+    A good answer covers: Atomicity (all or nothing — bank transfer where
+    debit succeeds but credit fails, leaving money lost). Consistency
+    (data must remain valid — foreign key violation, negative balance).
+    Isolation (concurrent transactions don't interfere — two users booking
+    the last seat simultaneously). Durability (committed data survives
+    crashes — order confirmed but not written to disk before crash, order lost).
+    Should explain that these are tradeoffs — NoSQL often relaxes them
+    for performance and scalability (eventual consistency).

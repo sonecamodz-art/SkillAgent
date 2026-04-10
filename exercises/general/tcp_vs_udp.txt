@@ -1,0 +1,11 @@
+type: general
+problem:
+    Explain the difference between TCP and UDP. Give a real-world use
+    case where you would choose each one and explain why.
+expected:
+    A good answer covers: TCP is connection-oriented, guarantees delivery
+    and order, has error checking and retransmission - use for HTTP, file
+    transfer, email where data integrity matters. UDP is connectionless,
+    no guarantee of delivery or order, faster and lower overhead - use for
+    video streaming, gaming, DNS, VoIP where speed matters more than
+    perfect reliability. Should mention the handshake overhead of TCP.

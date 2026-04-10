@@ -1,0 +1,10 @@
+type: general
+problem:
+    Explain Big O notation. What is the time complexity of bubble sort,
+    merge sort, and binary search? When would you choose each one?
+expected:
+    A good answer covers: Big O measures worst-case growth rate of time/space
+    as input grows. Bubble sort O(n^2) - simple but slow, only use for tiny
+    inputs or nearly sorted data. Merge sort O(n log n) - efficient, stable,
+    good general purpose. Binary search O(log n) - only works on sorted data,
+    extremely fast for lookups. Should mention space complexity tradeoffs.

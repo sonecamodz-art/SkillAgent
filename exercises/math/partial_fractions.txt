@@ -1,0 +1,3 @@
+type: math
+problem: Decompose into partial fractions: (3x + 5) / ((x + 1)(x + 2))
+expected: 2/(x + 1) + 1/(x + 2)

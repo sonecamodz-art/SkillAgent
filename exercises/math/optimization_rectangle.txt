@@ -1,0 +1,5 @@
+type: math
+problem:
+    Find the dimensions of a rectangle with perimeter 100 meters that
+    has the maximum possible area. What is that maximum area?
+expected: 625

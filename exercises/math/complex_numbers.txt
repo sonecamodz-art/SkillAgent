@@ -1,0 +1,5 @@
+type: math
+problem:
+    Compute (3 + 4i)^2 and express the result in the form a + bi.
+    Give the answer as two numbers: real part, imaginary part.
+expected: -7, 24

@@ -1,0 +1,2 @@
+[console_scripts]
+sa = main:main

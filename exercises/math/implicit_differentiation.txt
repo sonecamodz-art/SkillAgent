@@ -1,0 +1,5 @@
+type: math
+problem:
+    Use implicit differentiation to find dy/dx for the equation
+    x^2 + y^2 = 25. Express your answer in terms of x and y.
+expected: -x/y

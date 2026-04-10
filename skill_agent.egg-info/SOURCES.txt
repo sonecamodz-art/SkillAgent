@@ -1,0 +1,16 @@
+README.md
+agent.py
+config.py
+embedder.py
+learner.py
+main.py
+ollama_client.py
+scorer.py
+setup.py
+skill_store.py
+skill_agent.egg-info/PKG-INFO
+skill_agent.egg-info/SOURCES.txt
+skill_agent.egg-info/dependency_links.txt
+skill_agent.egg-info/entry_points.txt
+skill_agent.egg-info/requires.txt
+skill_agent.egg-info/top_level.txt

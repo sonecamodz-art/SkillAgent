@@ -1,0 +1,6 @@
+type: code
+problem:
+    Write a Python program that solves the coin change problem using
+    dynamic programming. Given coins = [1, 5, 10, 25] and amount = 41,
+    find the minimum number of coins needed and print it.
+expected: 4

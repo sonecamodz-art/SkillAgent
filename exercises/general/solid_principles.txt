@@ -1,0 +1,17 @@
+type: general
+problem:
+    Explain the SOLID principles of object-oriented design. Give a
+    one-sentence description of each principle and a brief example
+    of violating it.
+expected:
+    A good answer covers all 5: Single Responsibility (a class should
+    have one reason to change — violation: a User class that handles
+    auth AND sends emails AND formats reports). Open/Closed (open for
+    extension, closed for modification — violation: adding an if/else
+    for each new shape type instead of polymorphism). Liskov Substitution
+    (subclasses should be substitutable for their base class — violation:
+    Square extending Rectangle and breaking setWidth). Interface
+    Segregation (clients shouldn't depend on interfaces they don't use —
+    violation: a fat interface forcing classes to implement unused methods).
+    Dependency Inversion (depend on abstractions not concretions —
+    violation: high-level module directly instantiating a low-level class).

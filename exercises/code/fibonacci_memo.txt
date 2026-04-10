@@ -1,0 +1,6 @@
+type: code
+problem:
+    Write a Python function that computes the nth Fibonacci number
+    using memoization (not recursion without cache). Call fib(10)
+    and print the result.
+expected: 55

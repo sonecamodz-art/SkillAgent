@@ -1,0 +1,30 @@
+{
+  "name": "preserve_sign_convention_in_related_rates",
+  "description": "Ensures the correct sign is maintained in related rates calculus problems to reflect direction of change.",
+  "tags": [
+    "calculus",
+    "related_rates",
+    "sign_convention",
+    "word_problems"
+  ],
+  "problem_type": "math",
+  "strategy": [
+    "Identify the variable representing the quantity of interest (e.g., height y) and its rate of change (dy/dt).",
+    "Derive the relationship between variables (e.g., Pythagorean theorem) and differentiate implicitly with respect to time.",
+    "Substitute known values (coordinates and given rates) into the differentiated equation.",
+    "Solve algebraically for the unknown rate without taking absolute values.",
+    "Verify the sign of the result: a negative value indicates the quantity is decreasing, while a positive value indicates it is increasing.",
+    "Report the signed numerical value as the final answer, as the sign encodes the physical direction of motion required by the problem context."
+  ],
+  "key_insight": "In related rates problems, the sign of the derivative (dy/dt) is crucial to indicate direction; taking the absolute value loses the information that the object is moving up or down, leading to incorrect answers when the system expects a signed value.",
+  "common_mistakes": "Taking the absolute value of the result immediately after solving, which converts a correct negative rate (decreasing height) into an incorrect positive value, failing to account for the direction specified by the problem setup.",
+  "score_history": {
+    "initial": 0.05,
+    "final": 1.0,
+    "improvement": 0.95
+  },
+  "use_count": 0,
+  "id": "3e91e45d",
+  "created_at": "2026-04-10T13:04:41.994985+00:00",
+  "updated_at": "2026-04-10T13:04:41.994985+00:00"
+}

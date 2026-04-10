@@ -1,0 +1,29 @@
+{
+  "name": "adapt_to_notational_conventions_and_domain_assumptions",
+  "description": "Handles mathematical problems by adjusting symbolic outputs to match specific system expectations regarding function naming and domain restrictions.",
+  "tags": [
+    "calculus",
+    "notation",
+    "domain_assumptions",
+    "symbolic_computation"
+  ],
+  "problem_type": "math",
+  "strategy": [
+    "Analyze the problem context to identify implicit domain assumptions (e.g., x > 0) that allow simplifying absolute value bars.",
+    "Map standard mathematical notation (like ln|x|) to the specific function names expected by the target system (e.g., log(x)).",
+    "Verify if the target system uses 'log' for natural logarithm or base-10 logarithm based on the problem type.",
+    "Construct the final symbolic expression by removing unnecessary absolute values and using the mapped function name.",
+    "Ensure the constant of integration is included in the correct position as per the expected format."
+  ],
+  "key_insight": "Many computational systems and specific calculus contexts implicitly assume a positive domain (x > 0), allowing the removal of absolute values and the use of 'log' for the natural logarithm, which differs from standard textbook notation.",
+  "common_mistakes": "Using 'lnAbs(x)' or 'ln|x|' when the system expects 'log(x)', and including absolute value bars when the problem implicitly assumes a positive domain.",
+  "score_history": {
+    "initial": 0.1,
+    "final": 1.0,
+    "improvement": 0.9
+  },
+  "use_count": 0,
+  "id": "baaa7d8f",
+  "created_at": "2026-04-10T05:00:01.095498+00:00",
+  "updated_at": "2026-04-10T05:00:01.095498+00:00"
+}

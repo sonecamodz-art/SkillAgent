@@ -1,0 +1,5 @@
+type: code
+problem:
+    Implement merge sort in Python. Sort the list [38, 27, 43, 3, 9, 82, 10]
+    and print the sorted result.
+expected: [3, 9, 10, 27, 38, 43, 82]

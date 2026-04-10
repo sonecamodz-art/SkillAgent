@@ -1,0 +1,6 @@
+type: code
+problem:
+    Write a Python program that checks whether two strings are anagrams
+    of each other (ignore case and spaces). Test with "listen" and "silent",
+    then print True or False.
+expected: True

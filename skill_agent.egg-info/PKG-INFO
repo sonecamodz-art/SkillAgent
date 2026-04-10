@@ -1,0 +1,12 @@
+Metadata-Version: 2.4
+Name: skill-agent
+Version: 1.0.0
+Summary: A local self-improving AI that learns from exercises and builds a skill library
+Requires-Python: >=3.10
+Requires-Dist: requests>=2.31.0
+Requires-Dist: sentence-transformers>=2.7.0
+Requires-Dist: numpy>=1.26.0
+Requires-Dist: sympy>=1.12
+Dynamic: requires-dist
+Dynamic: requires-python
+Dynamic: summary

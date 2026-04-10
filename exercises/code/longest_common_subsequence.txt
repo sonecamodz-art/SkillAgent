@@ -1,0 +1,6 @@
+type: code
+problem:
+    Write a Python program that finds the length of the longest common
+    subsequence of the strings "ABCBDAB" and "BDCAB" using dynamic
+    programming. Print the length.
+expected: 4

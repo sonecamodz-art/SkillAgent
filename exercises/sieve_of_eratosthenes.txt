@@ -1,0 +1,5 @@
+type: code
+problem:
+    Write a Python program that finds all prime numbers up to 50
+    using the Sieve of Eratosthenes, then prints their sum.
+expected: 328

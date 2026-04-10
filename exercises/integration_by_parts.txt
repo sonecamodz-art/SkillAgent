@@ -1,0 +1,3 @@
+type: math
+problem: Integrate x^2 * ln(x) dx using integration by parts
+expected: (x^3/3)*ln(x) - x^3/9 + C

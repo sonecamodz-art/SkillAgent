@@ -1,0 +1,14 @@
+type: general
+problem:
+    Explain how garbage collection works in Python. What is reference
+    counting and what problem does the cyclic garbage collector solve?
+    Give a concrete example of a reference cycle.
+expected:
+    A good answer covers: Python uses reference counting as its primary
+    GC mechanism — every object tracks how many references point to it,
+    and is freed when count hits 0. The problem is circular references
+    (e.g. a = []; a.append(a)) where two objects reference each other
+    but nothing else references either — their counts never hit 0.
+    Python's cyclic GC (gc module) runs periodically to detect and
+    collect these cycles. Should mention gc.collect(), generations
+    (0, 1, 2), and that CPython is the reference counting implementation.

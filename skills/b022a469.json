@@ -1,0 +1,29 @@
+{
+  "name": "validate_output_format_constraints",
+  "description": "Handles problems where the correct numerical or logical result is rejected due to formatting discrepancies like unwanted text prefixes or extra characters.",
+  "tags": [
+    "code",
+    "debugging",
+    "testing",
+    "output_validation",
+    "requirements_reading"
+  ],
+  "problem_type": "code",
+  "strategy": [
+    "Step 1: After generating the correct logical result, immediately compare the expected output string against the generated output string character-for-character.",
+    "Step 2: Identify and isolate any non-functional differences, such as printed variable names, function signatures, or explanatory text that were intended for human readers but are part of the automated test string.",
+    "Step 3: Refactor the printing logic to output only the raw data value required by the test harness, stripping away all conversational or descriptive prefixes.",
+    "Step 4: Verify the solution by running the code to ensure the stdout matches the expected string exactly before finalizing."
+  ],
+  "key_insight": "The 'correct' answer in automated testing is often a specific string format, not just the correct value; failing to strip explanatory text from the print statement is a common source of 'wrong answer' errors even when logic is perfect.",
+  "common_mistakes": "Including variable names (e.g., 'result') or explanatory text (e.g., 'fib(10) = ') inside the print statement when the test expects only the raw value, leading to a format mismatch despite correct logic.",
+  "score_history": {
+    "initial": 0.1,
+    "final": 1.0,
+    "improvement": 0.9
+  },
+  "use_count": 0,
+  "id": "b022a469",
+  "created_at": "2026-04-10T05:35:39.214387+00:00",
+  "updated_at": "2026-04-10T05:35:39.214387+00:00"
+}

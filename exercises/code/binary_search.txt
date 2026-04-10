@@ -1,0 +1,6 @@
+type: code
+problem:
+    Implement binary search. Write a Python program that searches for
+    target value 23 in the sorted list [1, 5, 9, 14, 23, 37, 45, 67, 89]
+    and prints the index where it was found.
+expected: 4

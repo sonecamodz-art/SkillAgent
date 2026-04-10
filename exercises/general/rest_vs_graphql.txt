@@ -1,0 +1,12 @@
+type: general
+problem:
+    Compare REST and GraphQL APIs. What are the main advantages of each
+    and when should you use one over the other?
+expected:
+    A good answer covers: REST - resource-based URLs, multiple endpoints,
+    stateless, cacheable, over/under-fetching problems, good for simple
+    CRUD and public APIs. GraphQL - single endpoint, client specifies exact
+    data needed, no over/under-fetching, strongly typed schema, better for
+    complex nested data and mobile clients with bandwidth concerns. Should
+    mention tradeoffs: REST is simpler and more widely supported, GraphQL
+    adds complexity but gives flexibility. N+1 query problem with GraphQL.

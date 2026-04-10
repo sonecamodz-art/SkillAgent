@@ -1,0 +1,30 @@
+{
+  "name": "explain_multi_layered_system_mechanisms",
+  "description": "Explains complex system behaviors by detailing primary mechanisms, their inherent limitations, and secondary subsystems that resolve those limitations.",
+  "tags": [
+    "computer-science",
+    "memory-management",
+    "python-gc",
+    "system-design"
+  ],
+  "problem_type": "general",
+  "strategy": [
+    "Identify the primary, default mechanism of the system and explain how it functions under ideal conditions.",
+    "Define the specific edge case or limitation that the primary mechanism cannot handle (e.g., cycles, fragmentation).",
+    "Introduce the secondary, auxiliary mechanism (e.g., cyclic GC) specifically designed to resolve the identified limitation.",
+    "Detail the interaction between the two mechanisms, including specific parameters, thresholds, or algorithms used by the secondary system.",
+    "Provide concrete code examples demonstrating both the failure of the primary mechanism and the success of the combined approach.",
+    "Discuss advanced implications or edge cases, such as interactions with custom destructors or weak references, to ensure comprehensive understanding."
+  ],
+  "key_insight": "Effective explanations of complex systems require explicitly separating the 'happy path' (primary mechanism) from the 'exception path' (auxiliary mechanism) rather than treating them as a single monolithic process.",
+  "common_mistakes": "Failing to distinguish between immediate deallocation (reference counting) and periodic collection (mark-and-sweep), or omitting specific numerical thresholds and generation strategies that define the system's behavior.",
+  "score_history": {
+    "initial": 0.9,
+    "final": 1.0,
+    "improvement": 0.1
+  },
+  "use_count": 1,
+  "id": "10a3c544",
+  "created_at": "2026-04-10T06:23:03.080026+00:00",
+  "updated_at": "2026-04-10T13:44:27.613783+00:00"
+}

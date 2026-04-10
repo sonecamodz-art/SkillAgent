@@ -1,0 +1,3 @@
+type: math
+problem: Evaluate the integral of x * sin(x) dx using integration by parts
+expected: sin(x) - x*cos(x) + C

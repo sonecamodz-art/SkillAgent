@@ -1,0 +1,16 @@
+type: general
+problem:
+    Explain how database indexes work, when you should add one, and
+    when you should NOT add one. What is the difference between a
+    clustered and non-clustered index?
+expected:
+    A good answer covers: indexes are data structures (usually B-trees)
+    that allow fast lookups without full table scans. Add indexes on
+    columns used in WHERE clauses, JOIN conditions, and ORDER BY. Don't
+    add them on: low-cardinality columns (boolean, gender), columns rarely
+    queried, small tables, or columns that are frequently updated (write
+    overhead). Clustered index: determines physical order of data in table,
+    one per table, typically the primary key. Non-clustered: separate
+    structure pointing back to actual rows, multiple allowed per table.
+    Should mention covering indexes and the tradeoff between read speed
+    and write overhead.

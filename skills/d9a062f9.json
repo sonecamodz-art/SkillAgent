@@ -1,0 +1,31 @@
+{
+  "name": "strict_output_format_engineering",
+  "description": "Ensures code solutions produce exact raw values for automated graders by stripping all explanatory text, labels, debugging logs, and extra formatting.",
+  "tags": [
+    "code",
+    "automation",
+    "formatting",
+    "testing",
+    "debugging"
+  ],
+  "problem_type": "code",
+  "strategy": [
+    "1. Analyze the 'Expected' output field to identify the precise string or raw data type required, noting exact whitespace, case sensitivity, and lack of labels.",
+    "2. Write the correct algorithmic logic first, ensuring it solves the problem before worrying about output presentation.",
+    "3. Inspect the 'Got' output to isolate discrepancies, specifically looking for extra prefixes (e.g., 'Result:'), suffixes, newlines, type annotations (e.g., '<class 'list'>'), or human-readable descriptions.",
+    "4. Modify the final print statement to output ONLY the raw data value, removing variable names, function calls in the print output, debugging logs, and verification comments.",
+    "5. Remove all extra test cases, debug prints, and type info from the output block, ensuring the code produces exactly the expected output string.",
+    "6. Verify the modified code produces output that matches the 'Expected' string character-for-character before final submission."
+  ],
+  "key_insight": "Automated evaluation systems perform strict string matching; any deviation caused by verbose formatting, descriptive labels, or debug prints leads to immediate rejection regardless of algorithmic correctness.",
+  "common_mistakes": "Including descriptive labels (e.g., 'The answer is'), variable names in print statements, adding verification logs or explanations, printing class types, failing to strip whitespace/newlines, and including multiple test cases when only one is requested.",
+  "score_history": {
+    "initial": 0.1,
+    "final": 1.0,
+    "improvement": 0.9
+  },
+  "use_count": 1,
+  "id": "d9a062f9",
+  "created_at": "2026-04-10T14:28:10.760938+00:00",
+  "updated_at": "2026-04-10T14:28:10.760938+00:00"
+}

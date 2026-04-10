@@ -1,0 +1,5 @@
+type: math
+problem:
+    Find the first three non-zero terms of the Taylor series expansion
+    of e^x centered at x = 0. Express as a sum.
+expected: 1 + x + x**2/2

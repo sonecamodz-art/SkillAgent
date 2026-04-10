@@ -1,0 +1,12 @@
+type: general
+problem:
+    When would you choose a SQL database over a NoSQL database and vice
+    versa? Give concrete examples of each with a specific use case.
+expected:
+    A good answer covers: SQL - structured relational data, ACID transactions,
+    complex queries/joins, consistent schema. Use for banking, e-commerce orders,
+    anything needing strict consistency. NoSQL - flexible schema, horizontal
+    scaling, high write throughput. Types: document (MongoDB - user profiles),
+    key-value (Redis - caching/sessions), column (Cassandra - time series),
+    graph (Neo4j - social networks). Should mention that choice depends on
+    data structure, scale, and consistency requirements.
