@@ -2,9 +2,7 @@
 
 A local self-improving AI agent powered by **qwen3.5:9b** via Ollama.
 
-The agent attempts problems, scores its own answers, retries with feedback,
-and distills what it learned into reusable **skill files**. Future queries on
-similar problems automatically retrieve and apply the relevant skills.
+The agent attempts problems, scores its own answers, retries with feedback, and distills what it learned into reusable **skill files**. Future queries on similar problems automatically retrieve and apply the relevant skills.
 
 ---
 
@@ -39,80 +37,111 @@ Next time a similar problem arrives:
 
 ## Setup
 
-**Prerequisites:** Python 3.10+, Ollama running with qwen3.5:9b pulled.
+**Prerequisites:** Python 3.10+, Ollama running with `qwen3.5:9b` pulled.
 
 ```bash
-# 1. Pull the model if you haven't
+# 1. Pull the model
 ollama pull qwen3.5:9b
 
-# 2. Install dependencies
-pip install -r requirements.txt
+# 2. Install (registers the 'sa' CLI command)
+pip install -e .
 
 # 3. Verify everything works
-python main.py demo
+sa demo
 ```
 
 On first run, `sentence-transformers` downloads `all-MiniLM-L6-v2` (~90 MB).
-If you're offline, the system automatically falls back to keyword-based search.
+Falls back to keyword-based search if offline.
+
+**Dependencies** (from `setup.py`): `requests`, `sentence-transformers`, `numpy`, `sympy`
 
 ---
 
 ## Commands
 
-### Learn — teach the agent something
-```bash
-python main.py learn
-```
-Interactive prompt. You provide a problem, an expected answer, and the
-problem type (`math`, `code`, or `general`). The agent works through it
-and saves what it learned.
+### `learn` — teach the agent
 
-### Query — use accumulated skills
 ```bash
-python main.py query
-```
-Conversational mode. Relevant skills are retrieved automatically before
-each response. Type `exit` to quit.
-
-### Skills — inspect the library
-```bash
-python main.py skills
-```
-Lists all learned skills with their score improvement and use count.
-
-### Batch — learn from a file
-```bash
-python main.py batch --file problems.json
-```
-Runs the learning loop on every problem in a JSON file. Great for
-building up the skill library quickly.
-
-**problems.json format:**
-```json
-[
-  {
-    "problem":      "Solve 2x² - 7x + 3 = 0",
-    "expected":     "3, 0.5",
-    "problem_type": "math"
-  },
-  {
-    "problem":      "Write Python code that prints the first 10 Fibonacci numbers",
-    "expected":     "0\n1\n1\n2\n3\n5\n8\n13\n21\n34",
-    "problem_type": "code"
-  },
-  {
-    "problem":      "Explain the difference between a mutex and a semaphore",
-    "expected":     "A good answer covers: mutual exclusion, counting semaphores, ownership",
-    "problem_type": "general"
-  }
-]
+sa learn exercises/math/chain_rule.txt   # from a file
+sa learn                                  # interactive mode
 ```
 
-### Demo — quick sanity check
-```bash
-python main.py demo
+Pass a `.txt` exercise file or omit for interactive input. The agent attempts the problem, scores itself, retries with feedback, and saves what it learned.
+
+**Exercise file format:**
 ```
-Runs a math problem and a FizzBuzz code problem end-to-end.
+type: math
+problem: Solve 2x² - 7x + 3 = 0
+expected: 3, 0.5
+```
+Types: `math`, `code`, `general`. Multi-line values are supported with indented continuation lines.
+
+### `query` — use accumulated skills
+
+```bash
+sa query "What is the integral of x*sin(x) dx?"   # inline
+sa query                                            # interactive chat
+```
+
+Relevant skills are retrieved automatically before each response. Type `exit` to quit interactive mode.
+
+### `skills` — inspect the library
+
+```bash
+sa skills
+```
+
+Lists all learned skills sorted by final score, with color-coded scores, improvement bars, tags, and usage stats.
+
+### `stats` — library statistics
+
+```bash
+sa stats
+```
+
+Aggregate stats: total skills, breakdown by domain, average improvement, most-used skill, total uses.
+
+### `masslearn` — bulk learn from a folder
+
+```bash
+sa masslearn exercises/
+sa masslearn exercises/math/
+```
+
+Runs the learning loop on every `.txt` file in a folder (recursive). Shows a live progress bar and full summary at the end.
+
+### `test` — regression test
+
+```bash
+sa test exercises/
+sa test exercises/math/
+```
+
+Scores attempt 1 only — no retries, no skill saving. Shows which problems the model can now solve correctly on the first try with current skills loaded.
+
+### `consolidate` — merge duplicate skills
+
+```bash
+sa consolidate
+```
+
+Finds groups of very similar skills (above `CONSOLIDATION_THRESHOLD`) and merges each group into one comprehensive skill. Useful after a large `masslearn` run.
+
+### `forget` — delete a skill
+
+```bash
+sa forget a1b2c3d4
+```
+
+Permanently deletes a skill by its 8-character ID. View IDs with `sa skills`. Prompts for confirmation.
+
+### `demo` — sanity check
+
+```bash
+sa demo
+```
+
+Runs a quadratic equation and a FizzBuzz problem end-to-end to verify Ollama is running and scoring works.
 
 ---
 
@@ -122,13 +151,22 @@ All constants are in `config.py`:
 
 | Setting | Default | Effect |
 |---|---|---|
-| `MAX_ATTEMPTS` | 5 | How many retries per problem |
-| `MIN_IMPROVEMENT_TO_SAVE` | 0.08 | Min delta to bother saving a skill |
-| `MIN_FINAL_SCORE_TO_SAVE` | 0.45 | Min quality for a skill worth saving |
-| `TOP_K_SKILLS` | 4 | Max skills injected per query |
-| `SIMILARITY_THRESHOLD` | 0.25 | Cosine sim floor for retrieval |
-| `CONTEXT_WINDOW` | 16384 | Ollama num_ctx (tokens) |
-| `ENABLE_THINKING` | True | qwen3.5:9b thinking mode |
+| `MAX_ATTEMPTS` | `5` | Max retries per problem |
+| `MIN_ATTEMPTS` | `2` | Never go below this (with adaptive attempts on) |
+| `EARLY_EXIT_SCORE` | `0.98` | Stop retrying early if this score is reached |
+| `MIN_IMPROVEMENT_TO_SAVE` | `0.08` | Min score delta to bother saving a skill |
+| `MIN_FINAL_SCORE_TO_SAVE` | `0.45` | Min quality threshold for saving a skill |
+| `ADAPTIVE_ATTEMPTS` | `True` | Reduce retries when relevant skills already cover the domain |
+| `QUALITY_GATE_ENABLED` | `True` | Re-distill skills that fall below `MIN_SKILL_QUALITY_SCORE` |
+| `MIN_SKILL_QUALITY_SCORE` | `0.55` | Skills below this are re-distilled once |
+| `TOP_K_SKILLS` | `4` | Max skills injected per query |
+| `SIMILARITY_THRESHOLD` | `0.18` | Cosine similarity floor for skill retrieval |
+| `CONSOLIDATION_THRESHOLD` | `0.72` | Similarity above which skills are merged by `consolidate` |
+| `QUERY_EXPANSION_ENABLED` | `True` | Search under multiple angles for better recall |
+| `QUERY_EXPANSION_COUNT` | `3` | Number of expanded queries |
+| `CONTEXT_WINDOW` | `16384` | Ollama `num_ctx` (tokens) |
+| `ENABLE_THINKING` | `True` | qwen3.5:9b thinking mode |
+| `REQUEST_TIMEOUT` | `600` | Ollama request timeout in seconds |
 
 ---
 
@@ -143,8 +181,15 @@ skill_agent/
 ├── scorer.py          Math (sympy), Code (subprocess), General (LLM-judge)
 ├── learner.py         Core attempt → score → retry → distill loop
 ├── agent.py           Single-pass query with skill retrieval
-├── main.py            CLI entry point
+├── _unit_helper.py    Internal scoring utilities
+├── colors.py          Terminal color/badge helpers
+├── main.py            CLI entry point (sa command)
+├── setup.py           Package install + sa entrypoint registration
 ├── requirements.txt
+├── exercises/         Bundled .txt exercise files
+│   ├── math/
+│   ├── code/
+│   └── general/
 └── skills/            Auto-created. Stores skill JSON files + embed cache.
 ```
 
