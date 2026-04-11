@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillAgent — Neural Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Barlow:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* ─── Variables ─────────────────────────────────────────────────────────── */
+:root {
+  --bg:       #0b0b0b;
+  --bg2:      #111111;
+  --bg3:      #191919;
+  --bg4:      #212121;
+  --border:   #242424;
+  --border2:  #303030;
+  --text:     #d0d0d0;
+  --dim:      #686868;
+  --faint:    #333333;
+  --silver:   #c8c8c8;
+  --math:     #4a78b0;
+  --code:     #4a8a60;
+  --general:  #9a7828;
+  --radius:   0px;
+}
+
+/* ─── Reset ─────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-weight: 300;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ─── Loading ────────────────────────────────────────────────────────────── */
+#loading {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.6s ease;
+}
+.loading-inner {
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+.loading-dots {
+  display: flex; gap: 6px;
+}
+.loading-dots span {
+  width: 5px; height: 5px;
+  background: var(--dim);
+  border-radius: 50%;
+  animation: ldot 1.4s ease infinite;
+}
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes ldot {
+  0%,80%,100% { opacity: 0.2; transform: scale(0.8); }
+  40%         { opacity: 1;   transform: scale(1.2); }
+}
+.loading-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--dim);
+}
+
+/* ─── Header ─────────────────────────────────────────────────────────────── */
+header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 24px;
+  height: 52px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 10;
+}
+
+.logo {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 4px;
+  color: var(--silver);
+  border: 1px solid var(--border2);
+  padding: 4px 9px 3px;
+  flex-shrink: 0;
+}
+
+.header-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 4px;
+  color: var(--dim);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.header-sep {
+  width: 1px; height: 24px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter-btn {
+  font-family: 'Barlow', sans-serif;
+  font-weight: 400;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 11px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--dim);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  outline: none;
+}
+.filter-btn:hover             { border-color: var(--border2); color: var(--text); }
+.filter-btn.active            { border-color: var(--dim);     color: var(--text); background: var(--bg3); }
+.filter-btn.active[data-filter="math"]    { border-color: var(--math);    color: var(--math); }
+.filter-btn.active[data-filter="code"]    { border-color: var(--code);    color: var(--code); }
+.filter-btn.active[data-filter="general"] { border-color: var(--general); color: var(--general); }
+
+#search {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  padding: 4px 12px;
+  width: 170px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+#search:focus { border-color: var(--border2); }
+#search::placeholder { color: var(--faint); }
+
+/* Stats */
+.stats {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.stat-val {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--silver);
+}
+.stat-lbl {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+/* ─── Main canvas area ───────────────────────────────────────────────────── */
+main {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+#c {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  cursor: grab;
+}
+#c:active { cursor: grabbing; }
+
+/* ─── Tooltip ────────────────────────────────────────────────────────────── */
+#tip {
+  position: fixed;
+  pointer-events: none;
+  display: none;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  padding: 11px 14px;
+  z-index: 200;
+  max-width: 230px;
+}
+.tip-name {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--silver);
+  margin-bottom: 4px;
+}
+.tip-desc {
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+.tip-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--faint);
+  display: flex;
+  gap: 10px;
+}
+.tip-meta span { color: var(--dim); }
+
+/* ─── Side panel ─────────────────────────────────────────────────────────── */
+#panel {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 360px;
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+  overflow-y: auto;
+  z-index: 50;
+}
+#panel.open { transform: translateX(0); }
+
+.ph {
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0;
+  background: var(--bg2);
+  z-index: 1;
+}
+.ph-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 1px solid;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+.ph-badge.math    { color: var(--math);    border-color: var(--math); }
+.ph-badge.code    { color: var(--code);    border-color: var(--code); }
+.ph-badge.general { color: var(--general); border-color: var(--general); }
+
+.ph-name {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--silver);
+  line-height: 1.2;
+  word-break: break-word;
+  padding-right: 28px;
+}
+.ph-id {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--faint);
+  margin-top: 5px;
+}
+.close-btn {
+  position: absolute; top: 18px; right: 18px;
+  background: none; border: none;
+  color: var(--faint); cursor: pointer;
+  font-size: 16px; line-height: 1;
+  transition: color 0.15s;
+}
+.close-btn:hover { color: var(--dim); }
+
+.pb { padding: 20px 22px; }
+
+.ps { margin-bottom: 22px; }
+.ps-lbl {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--dim);
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 9px;
+}
+.ps-lbl::after { content:''; flex:1; height:1px; background: var(--border); }
+
+.ps-text { font-size: 13px; color: var(--text); line-height: 1.65; }
+
+.imp {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--silver);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.score-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 7px;
+}
+.score-lname {
+  font-size: 10px; color: var(--dim);
+  width: 44px; flex-shrink: 0;
+}
+.score-track {
+  flex: 1; height: 2px;
+  background: var(--bg4);
+  position: relative;
+}
+.score-fill {
+  position: absolute; top: 0; left: 0; bottom: 0;
+  background: var(--silver);
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+.score-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; color: var(--dim);
+  width: 36px; text-align: right; flex-shrink: 0;
+}
+
+.uses {
+  margin-top: 9px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; color: var(--faint);
+}
+
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; letter-spacing: 0.5px;
+  padding: 2px 7px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--dim);
+}
+
+.strat {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; color: var(--text); line-height: 1.85;
+  white-space: pre-wrap;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--border2);
+  padding: 13px;
+}
+.insight {
+  font-size: 13px; color: var(--text); line-height: 1.65;
+  border-left: 2px solid var(--silver);
+  padding-left: 12px;
+  font-style: italic;
+}
+.mistake {
+  font-size: 13px; color: var(--dim); line-height: 1.65;
+  border-left: 2px solid var(--faint);
+  padding-left: 12px;
+}
+
+/* ─── Footer ─────────────────────────────────────────────────────────────── */
+footer {
+  flex-shrink: 0;
+  height: 36px;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 16px;
+}
+.leg {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10px; color: var(--dim); letter-spacing: 0.3px;
+}
+.leg-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+.foot-sep { color: var(--faint); }
+.foot-hint {
+  margin-left: auto;
+  font-size: 10px; color: var(--faint);
+  letter-spacing: 0.3px;
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading">
+  <div class="loading-inner">
+    <div class="loading-dots">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="loading-label">Initialising Neural Map</div>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo">SA</div>
+  <span class="header-title">Neural Skill Map</span>
+  <div class="header-sep"></div>
+  <div class="controls">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="math">Math</button>
+    <button class="filter-btn" data-filter="code">Code</button>
+    <button class="filter-btn" data-filter="general">General</button>
+    <input id="search" type="text" placeholder="search skills…" autocomplete="off">
+  </div>
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-val" id="s-total">0</span>
+      <span class="stat-lbl">Skills</span>
+    </div>
+    <div class="header-sep"></div>
+    <div class="stat">
+      <span class="stat-val" id="s-avg">—</span>
+      <span class="stat-lbl">Avg Score</span>
+    </div>
+    <div class="header-sep"></div>
+    <div class="stat">
+      <span class="stat-val" id="s-uses">0</span>
+      <span class="stat-lbl">Total Uses</span>
+    </div>
+  </div>
+</header>
+
+<!-- Canvas -->
+<main>
+  <canvas id="c"></canvas>
+
+  <!-- Tooltip -->
+  <div id="tip">
+    <div class="tip-name" id="tip-name"></div>
+    <div class="tip-desc" id="tip-desc"></div>
+    <div class="tip-meta">
+      <span id="tip-score"></span>
+      <span id="tip-imp"></span>
+      <span id="tip-uses"></span>
+    </div>
+  </div>
+
+  <!-- Side panel -->
+  <div id="panel">
+    <div class="ph">
+      <button class="close-btn" id="close-btn">✕</button>
+      <div class="ph-badge" id="p-badge"></div>
+      <div class="ph-name" id="p-name"></div>
+      <div class="ph-id"   id="p-id"></div>
+    </div>
+    <div class="pb" id="p-body"></div>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer>
+  <div class="leg"><div class="leg-dot" style="background:var(--math)"></div>Math</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--code)"></div>Code</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--general)"></div>General</div>
+  <span class="foot-sep">|</span>
+  <div class="leg">Node size = use count</div>
+  <div class="leg">Brightness = final score</div>
+  <div class="leg">Edges = shared tags</div>
+  <div class="foot-hint">Scroll to zoom &nbsp;·&nbsp; Drag to pan &nbsp;·&nbsp; Click to inspect</div>
+</footer>
+
+<script>
+'use strict';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DEMO DATA  (shown when server at localhost:8765 is not reachable)
+// ─────────────────────────────────────────────────────────────────────────────
+const DEMO = [
+  { id:'a1b2c3d4', name:'solve_quadratic_via_formula',
+    description:'Solves quadratic equations ax²+bx+c=0 using the quadratic formula.',
+    tags:['math','algebra','quadratic','roots'], problem_type:'math',
+    strategy:'1. Identify a, b, c\n2. Compute D = b²−4ac\n3. x = (−b ± √D) / 2a\n4. Report both roots',
+    key_insight:'Check discriminant sign before computing roots — negative D means complex roots.',
+    common_mistakes:'Reporting only one root; forgetting to divide the whole numerator by 2a.',
+    score_history:{initial:0.28,final:0.97,improvement:0.69}, use_count:5 },
+
+  { id:'b2c3d4e5', name:'integration_by_parts',
+    description:'Applies the IBP formula to products of functions.',
+    tags:['math','calculus','integration'], problem_type:'math',
+    strategy:'1. Pick u via LIATE order\n2. Derive dv = rest\n3. Apply ∫u dv = uv − ∫v du\n4. Repeat if needed',
+    key_insight:'LIATE: Logarithm → Inverse trig → Algebraic → Trig → Exponential.',
+    common_mistakes:'Choosing u and dv in the wrong order makes the integral harder.',
+    score_history:{initial:0.20,final:0.93,improvement:0.73}, use_count:3 },
+
+  { id:'c3d4e5f6', name:'chain_rule_differentiation',
+    description:'Differentiates composite functions using the chain rule.',
+    tags:['math','calculus','differentiation'], problem_type:'math',
+    strategy:'1. Identify outer f and inner g\n2. d/dx[f(g(x))] = f\'(g(x)) · g\'(x)\n3. Work from outside in',
+    key_insight:'Always multiply by the derivative of the inner function.',
+    common_mistakes:'Forgetting the g\'(x) factor; not identifying what is inner vs outer.',
+    score_history:{initial:0.35,final:0.95,improvement:0.60}, use_count:4 },
+
+  { id:'d4e5f6a7', name:'binary_search_implementation',
+    description:'Implements binary search on sorted arrays in O(log n).',
+    tags:['code','algorithm','search','arrays'], problem_type:'code',
+    strategy:'1. lo=0, hi=len−1\n2. mid=(lo+hi)//2\n3. arr[mid]<target → lo=mid+1\n4. arr[mid]>target → hi=mid−1\n5. Return −1 if lo>hi',
+    key_insight:'Use integer division for mid. Condition is lo <= hi, not lo < hi.',
+    common_mistakes:'Off-by-one errors on boundaries; returning mid before checking equality.',
+    score_history:{initial:0.45,final:1.00,improvement:0.55}, use_count:7 },
+
+  { id:'e5f6a7b8', name:'fizzbuzz_conditional_output',
+    description:'Solves FizzBuzz and similar modulo-based output problems.',
+    tags:['code','loops','conditionals'], problem_type:'code',
+    strategy:'1. Loop range\n2. Check 15 first, then 3, then 5\n3. Print correct string',
+    key_insight:'Check the combined condition (divisible by 15) BEFORE individual ones.',
+    common_mistakes:'Checking 3 and 5 first silently overrides the combined case.',
+    score_history:{initial:0.50,final:1.00,improvement:0.50}, use_count:2 },
+
+  { id:'f6a7b8c9', name:'sql_vs_nosql_tradeoffs',
+    description:'Explains when to use SQL vs NoSQL databases.',
+    tags:['general','database','architecture','sql','nosql'], problem_type:'general',
+    strategy:'1. Identify data structure needs\n2. Assess consistency requirements\n3. Consider write/read scale\n4. SQL: structured, ACID, joins\n5. NoSQL: flexible schema, horizontal scale',
+    key_insight:'SQL for correctness and relations. NoSQL for schema flexibility and scale-out.',
+    common_mistakes:'Assuming NoSQL is always faster — depends entirely on access patterns.',
+    score_history:{initial:0.40,final:0.88,improvement:0.48}, use_count:1 },
+
+  { id:'a7b8c9d0', name:'merge_sort_divide_conquer',
+    description:'Implements merge sort via divide-and-conquer recursion.',
+    tags:['code','algorithm','sorting','recursion'], problem_type:'code',
+    strategy:'1. Base: len<=1 → return\n2. Split at mid\n3. Recursively sort both halves\n4. Merge sorted halves in O(n)',
+    key_insight:'Merge step is O(n); recursion depth is O(log n). Total: O(n log n).',
+    common_mistakes:'Allocating new arrays inside a tight loop is expensive — pre-allocate.',
+    score_history:{initial:0.30,final:0.95,improvement:0.65}, use_count:3 },
+
+  { id:'b8c9d0e1', name:'tcp_vs_udp_protocols',
+    description:'Explains TCP vs UDP for networking questions.',
+    tags:['general','networking','protocols','tcp','udp'], problem_type:'general',
+    strategy:'1. TCP: connection-oriented, reliable, ordered, slower\n2. UDP: connectionless, fast, no guarantee\n3. Choose TCP for correctness, UDP for speed',
+    key_insight:'TCP is for correctness (HTTP, files). UDP is for speed (video, DNS, games).',
+    common_mistakes:'Framing UDP\'s unreliability as a flaw — it is a deliberate design choice.',
+    score_history:{initial:0.35,final:0.82,improvement:0.47}, use_count:2 },
+
+  { id:'c9d0e1f2', name:'lru_cache_hashmap_dll',
+    description:'Designs an LRU cache with O(1) get and put using HashMap + DLL.',
+    tags:['code','data_structures','cache','hash_map'], problem_type:'code',
+    strategy:'1. HashMap: key → DLL node\n2. DLL: maintains access order\n3. On get: move node to front\n4. On put: add to front; if over capacity, evict tail',
+    key_insight:'HashMap gives O(1) lookup. DLL gives O(1) reorder. Together: O(1) LRU.',
+    common_mistakes:'Using a plain list or deque makes reorder O(n).',
+    score_history:{initial:0.25,final:0.93,improvement:0.68}, use_count:4 },
+
+  { id:'d0e1f2a3', name:'implicit_differentiation',
+    description:'Differentiates implicit equations with respect to x.',
+    tags:['math','calculus','differentiation'], problem_type:'math',
+    strategy:'1. Differentiate both sides w.r.t. x\n2. Every y term → chain rule: d/dx[f(y)] = f\'(y)·dy/dx\n3. Collect dy/dx terms on one side\n4. Solve for dy/dx',
+    key_insight:'Every y term picks up a dy/dx factor — that is the entire technique.',
+    common_mistakes:'Forgetting the dy/dx factor on y terms; not isolating dy/dx correctly.',
+    score_history:{initial:0.30,final:0.94,improvement:0.64}, use_count:2 },
+
+  { id:'e1f2a3b4', name:'solid_principles_oop',
+    description:'Explains SOLID principles for OOP design questions.',
+    tags:['general','oop','design','architecture'], problem_type:'general',
+    strategy:'S — Single Responsibility\nO — Open/Closed\nL — Liskov Substitution\nI — Interface Segregation\nD — Dependency Inversion',
+    key_insight:'Each principle reduces coupling. Apply contextually, not dogmatically.',
+    common_mistakes:'Over-engineering trivial classes to satisfy SOLID when unnecessary.',
+    score_history:{initial:0.45,final:0.90,improvement:0.45}, use_count:3 },
+
+  { id:'f2a3b4c5', name:'two_sum_hash_approach',
+    description:'Solves Two Sum in O(n) using a hash map.',
+    tags:['code','algorithm','hash_map','arrays'], problem_type:'code',
+    strategy:'1. Create empty dict\n2. For each num at i: complement = target − num\n3. If complement in dict → return [dict[complement], i]\n4. Else: dict[num] = i',
+    key_insight:'Storing seen values in a hash map turns O(n²) brute force into O(n).',
+    common_mistakes:'Using the same index twice; forgetting to store index, not just value.',
+    score_history:{initial:0.50,final:1.00,improvement:0.50}, use_count:6 },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// COLOUR HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+const TYPE_COL = { math:'#4a78b0', code:'#4a8a60', general:'#9a7828' };
+
+function hexToRgb(hex) {
+  const h = hex.replace('#','');
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+
+function rgbStr(hex, alpha=1, brighten=1) {
+  let [r,g,b] = hexToRgb(hex);
+  r = Math.min(255, Math.round(r * brighten));
+  g = Math.min(255, Math.round(g * brighten));
+  b = Math.min(255, Math.round(b * brighten));
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────────────────
+let allSkills = [], visIds = new Set();
+let nodes = [], edges = [], signals = [];
+let hovIdx = -1, selIdx = -1;
+let frame = 0;
+
+// Camera
+let cx = 0, cy = 0, cz = 1;
+let drag = false, dx0 = 0, dy0 = 0, cx0 = 0, cy0 = 0;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CANVAS
+// ─────────────────────────────────────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const ctx    = canvas.getContext('2d');
+
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  canvas.width  = r.width;
+  canvas.height = r.height;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GRAPH BUILDER
+// ─────────────────────────────────────────────────────────────────────────────
+function buildGraph(skills) {
+  const W = canvas.width, H = canvas.height;
+  const cx0 = W / 2, cy0 = H / 2;
+  const count = skills.length;
+
+  nodes = skills.map((s, i) => {
+    const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
+    const spread = Math.min(W, H) * (0.22 + Math.random() * 0.16);
+    return {
+      id:     s.id,
+      skill:  s,
+      x:      cx0 + Math.cos(angle) * spread,
+      y:      cy0 + Math.sin(angle) * spread,
+      vx: 0, vy: 0,
+      r:      8 + Math.min((s.use_count || 0) * 2.5, 16),
+      col:    TYPE_COL[s.problem_type] || '#777',
+      score:  s.score_history?.final ?? 0.5,
+    };
+  });
+
+  // Build edges — connect skills sharing at least one tag
+  edges = [];
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const sa = new Set(nodes[i].skill.tags || []);
+      const shared = (nodes[j].skill.tags || []).filter(t => sa.has(t)).length;
+      if (shared > 0) {
+        edges.push({ a: i, b: j, w: shared, op: Math.min(0.06 + shared * 0.055, 0.30) });
+      }
+    }
+  }
+
+  // Warm up forces
+  for (let i = 0; i < 220; i++) tickForces();
+
+  // Seed signals
+  signals = [];
+  for (let i = 0; i < Math.min(edges.length * 2, 38); i++) {
+    signals.push(mkSignal());
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FORCE LAYOUT
+// ─────────────────────────────────────────────────────────────────────────────
+function tickForces() {
+  if (!nodes.length) return;
+  const W = canvas.width / cz - cx;
+  const H = canvas.height / cz - cy;
+  const gcx = W / 2, gcy = H / 2;
+
+  // Node–node repulsion
+  for (let i = 0; i < nodes.length; i++) {
+    if (!visIds.has(nodes[i].id)) continue;
+    for (let j = i + 1; j < nodes.length; j++) {
+      if (!visIds.has(nodes[j].id)) continue;
+      const a = nodes[i], b = nodes[j];
+      const ddx = b.x - a.x, ddy = b.y - a.y;
+      const dist = Math.sqrt(ddx*ddx + ddy*ddy) || 0.1;
+      const min  = (a.r + b.r) * 5.5;
+      if (dist < min) {
+        const f = (min - dist) / dist * 0.045;
+        a.vx -= ddx * f; a.vy -= ddy * f;
+        b.vx += ddx * f; b.vy += ddy * f;
+      }
+    }
+  }
+
+  // Edge springs
+  for (const e of edges) {
+    const a = nodes[e.a], b = nodes[e.b];
+    if (!visIds.has(a.id) || !visIds.has(b.id)) continue;
+    const ddx = b.x - a.x, ddy = b.y - a.y;
+    const dist = Math.sqrt(ddx*ddx + ddy*ddy) || 0.1;
+    const target = 150 - e.w * 15;
+    const delta  = (dist - target) / dist * 0.014 * e.w;
+    a.vx += ddx * delta; a.vy += ddy * delta;
+    b.vx -= ddx * delta; b.vy -= ddy * delta;
+  }
+
+  // Centre pull + damping + integrate
+  for (const n of nodes) {
+    n.vx += (gcx - n.x) * 0.003;
+    n.vy += (gcy - n.y) * 0.003;
+    n.vx *= 0.82; n.vy *= 0.82;
+    n.x  += n.vx;  n.y  += n.vy;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SIGNALS (travelling pulses along edges)
+// ─────────────────────────────────────────────────────────────────────────────
+function mkSignal() {
+  if (!edges.length) return null;
+  const e = edges[Math.floor(Math.random() * edges.length)];
+  return {
+    e,
+    t:    Math.random(),
+    spd:  0.0012 + Math.random() * 0.0022,
+    rev:  Math.random() > 0.5,
+    op:   0.35 + Math.random() * 0.5,
+    sz:   1.2 + Math.random() * 1.4,
+  };
+}
+
+function bezPt(ax, ay, bx, by, t) {
+  // Slight perpendicular curve
+  const cpx = (ax + bx) / 2 + (by - ay) * 0.22;
+  const cpy = (ay + by) / 2 + (ax - bx) * 0.22;
+  const u   = 1 - t;
+  return [u*u*ax + 2*u*t*cpx + t*t*bx,
+          u*u*ay + 2*u*t*cpy + t*t*by,
+          cpx, cpy];
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CAMERA HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+function w2s(wx, wy) { return [(wx + cx) * cz, (wy + cy) * cz]; }
+function s2w(sx, sy) { return [sx / cz - cx,   sy / cz - cy]; }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RENDER LOOP
+// ─────────────────────────────────────────────────────────────────────────────
+function draw() {
+  frame++;
+  requestAnimationFrame(draw);
+
+  if (frame % 2 === 0) tickForces();
+
+  // Tick signals
+  signals = signals.filter(s => {
+    if (!s) return false;
+    s.t += s.spd * (s.rev ? -1 : 1);
+    if (s.t > 1 || s.t < 0) {
+      return false;
+    }
+    return true;
+  });
+  const target = Math.min(edges.length * 1.8, 36);
+  while (signals.length < target && edges.length) {
+    const s = mkSignal();
+    if (s) signals.push(s);
+  }
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.scale(cz, cz);
+  ctx.translate(cx, cy);
+
+  // ── Draw edges ──────────────────────────────────────────────────────────
+  for (const e of edges) {
+    const a = nodes[e.a], b = nodes[e.b];
+    if (!visIds.has(a.id) || !visIds.has(b.id)) continue;
+
+    const isHov = hovIdx === e.a || hovIdx === e.b;
+    const isSel = selIdx === e.a || selIdx === e.b;
+    const hl    = isHov || isSel;
+
+    const [,, cpx, cpy] = bezPt(a.x, a.y, b.x, b.y, 0.5);
+
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.quadraticCurveTo(cpx, cpy, b.x, b.y);
+    ctx.strokeStyle = hl
+      ? `rgba(160,160,160,${Math.min(e.op * 3.5, 0.75)})`
+      : `rgba(100,100,100,${e.op})`;
+    ctx.lineWidth = hl ? 1.1 : 0.55;
+    ctx.stroke();
+  }
+
+  // ── Draw signals ────────────────────────────────────────────────────────
+  for (const s of signals) {
+    const a = nodes[s.e.a], b = nodes[s.e.b];
+    if (!visIds.has(a.id) || !visIds.has(b.id)) continue;
+
+    const [px, py] = bezPt(a.x, a.y, b.x, b.y, s.t);
+
+    // Outer glow
+    const g = ctx.createRadialGradient(px, py, 0, px, py, s.sz * 3.5);
+    g.addColorStop(0, `rgba(200,200,200,${s.op * 0.25})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.beginPath();
+    ctx.arc(px, py, s.sz * 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    // Core dot
+    ctx.beginPath();
+    ctx.arc(px, py, s.sz, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(210,210,210,${s.op})`;
+    ctx.fill();
+  }
+
+  // ── Draw nodes ──────────────────────────────────────────────────────────
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    if (!visIds.has(n.id)) continue;
+
+    const isHov = i === hovIdx;
+    const isSel = i === selIdx;
+    const pulse = 1 + 0.06 * Math.sin(frame * 0.04 + i * 2.1);
+    const alpha = 0.35 + n.score * 0.65;
+    const bright= isHov ? 1.5 : isSel ? 1.35 : 1.0;
+
+    // Glow ring
+    if (isHov || isSel || n.score > 0.75) {
+      const gr = n.r * (isHov ? 3.8 : isSel ? 3.0 : 2.2) * pulse;
+      const gd = ctx.createRadialGradient(n.x, n.y, n.r * 0.3, n.x, n.y, gr);
+      const ga = isHov ? 0.18 : isSel ? 0.14 : 0.08;
+      gd.addColorStop(0, rgbStr(n.col, ga * 1.8, 1));
+      gd.addColorStop(0.5, rgbStr(n.col, ga, 1));
+      gd.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, gr, 0, Math.PI * 2);
+      ctx.fillStyle = gd;
+      ctx.fill();
+    }
+
+    // Fill
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r * (isHov ? 1.08 : 1.0), 0, Math.PI * 2);
+    ctx.fillStyle = rgbStr(n.col, alpha, bright);
+    ctx.fill();
+
+    // Rim
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r * (isHov ? 1.08 : 1.0), 0, Math.PI * 2);
+    ctx.strokeStyle = isSel ? 'rgba(215,215,215,0.85)'
+                    : isHov ? 'rgba(180,180,180,0.55)'
+                    :         'rgba(100,100,100,0.25)';
+    ctx.lineWidth = isSel ? 1.5 : 0.8;
+    ctx.stroke();
+
+    // Score ring (thin arc showing final score)
+    if (n.score > 0) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r + 2.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * n.score);
+      ctx.strokeStyle = rgbStr(n.col, 0.5, 1.4);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    // Label
+    const lbl = n.skill.name.replace(/_/g,' ');
+    const trunc = lbl.length > 17 ? lbl.slice(0,16) + '…' : lbl;
+    ctx.font = `${isHov || isSel ? '400' : '300'} 11px Barlow, sans-serif`;
+    ctx.fillStyle = isHov || isSel
+      ? 'rgba(210,210,210,0.95)'
+      : `rgba(160,160,160,${0.45 + n.score * 0.4})`;
+    ctx.textAlign    = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(trunc, n.x, n.y + n.r + 5);
+  }
+
+  ctx.restore();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HIT TEST
+// ─────────────────────────────────────────────────────────────────────────────
+function hitNode(sx, sy) {
+  const [wx, wy] = s2w(sx, sy);
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    if (!visIds.has(nodes[i].id)) continue;
+    const n = nodes[i];
+    const d = Math.hypot(wx - n.x, wy - n.y);
+    if (d <= n.r + 7) return i;
+  }
+  return -1;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// EVENTS
+// ─────────────────────────────────────────────────────────────────────────────
+const tip = document.getElementById('tip');
+
+canvas.addEventListener('mousemove', e => {
+  const r  = canvas.getBoundingClientRect();
+  const sx = e.clientX - r.left, sy = e.clientY - r.top;
+
+  if (drag) {
+    cx = cx0 + (sx - dx0) / cz;
+    cy = cy0 + (sy - dy0) / cz;
+    return;
+  }
+
+  const i = hitNode(sx, sy);
+  hovIdx  = i;
+  canvas.style.cursor = i >= 0 ? 'pointer' : 'grab';
+
+  if (i >= 0) {
+    const s = nodes[i].skill;
+    const hist = s.score_history || {};
+    document.getElementById('tip-name').textContent  = s.name.replace(/_/g,' ');
+    document.getElementById('tip-desc').textContent  = s.description || '';
+    document.getElementById('tip-score').textContent = `score ${((hist.final||0)*100).toFixed(0)}%`;
+    document.getElementById('tip-imp').textContent   = `+${((hist.improvement||0)*100).toFixed(0)}%`;
+    document.getElementById('tip-uses').textContent  = `${s.use_count||0}× used`;
+
+    let tx = e.clientX + 18, ty = e.clientY + 16;
+    if (tx + 240 > window.innerWidth)  tx = e.clientX - 244;
+    if (ty + 110 > window.innerHeight) ty = e.clientY - 112;
+    tip.style.left    = tx + 'px';
+    tip.style.top     = ty + 'px';
+    tip.style.display = 'block';
+  } else {
+    tip.style.display = 'none';
+  }
+});
+
+canvas.addEventListener('mouseleave', () => {
+  hovIdx = -1;
+  tip.style.display = 'none';
+});
+
+canvas.addEventListener('mousedown', e => {
+  const r  = canvas.getBoundingClientRect();
+  const sx = e.clientX - r.left, sy = e.clientY - r.top;
+  if (hitNode(sx, sy) >= 0) return; // let click handle it
+  drag = true;
+  dx0  = sx; dy0 = sy;
+  cx0  = cx; cy0 = cy;
+});
+
+window.addEventListener('mouseup', () => { drag = false; });
+
+canvas.addEventListener('click', e => {
+  if (drag) return;
+  const r  = canvas.getBoundingClientRect();
+  const i  = hitNode(e.clientX - r.left, e.clientY - r.top);
+  if (i >= 0) {
+    selIdx = i;
+    openPanel(nodes[i].skill);
+  } else {
+    selIdx = -1;
+    closePanel();
+  }
+});
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r   = canvas.getBoundingClientRect();
+  const sx  = e.clientX - r.left, sy = e.clientY - r.top;
+  const [wx, wy] = s2w(sx, sy);
+  const nz  = Math.max(0.25, Math.min(4, cz * (e.deltaY > 0 ? 0.88 : 1.12)));
+  cx = sx / nz - wx;
+  cy = sy / nz - wy;
+  cz = nz;
+}, { passive: false });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SIDE PANEL
+// ─────────────────────────────────────────────────────────────────────────────
+function openPanel(s) {
+  const pt = s.problem_type || 'general';
+  const h  = s.score_history || {};
+
+  document.getElementById('p-badge').textContent = pt.toUpperCase();
+  document.getElementById('p-badge').className   = `ph-badge ${pt}`;
+  document.getElementById('p-name').textContent  = s.name.replace(/_/g,' ');
+  document.getElementById('p-id').textContent    = `#${s.id}`;
+
+  const body = document.getElementById('p-body');
+  body.innerHTML = `
+    <div class="ps">
+      <div class="ps-lbl">Description</div>
+      <div class="ps-text">${s.description || '—'}</div>
+    </div>
+
+    <div class="ps">
+      <div class="ps-lbl">Score History</div>
+      <div class="imp">+${((h.improvement||0)*100).toFixed(0)}%</div>
+      <div class="score-row">
+        <span class="score-lname">Initial</span>
+        <div class="score-track"><div class="score-fill" style="width:${(h.initial||0)*100}%"></div></div>
+        <span class="score-num">${((h.initial||0)*100).toFixed(0)}%</span>
+      </div>
+      <div class="score-row">
+        <span class="score-lname">Final</span>
+        <div class="score-track"><div class="score-fill" style="width:${(h.final||0)*100}%"></div></div>
+        <span class="score-num">${((h.final||0)*100).toFixed(0)}%</span>
+      </div>
+      <div class="uses">${s.use_count||0}× applied</div>
+    </div>
+
+    <div class="ps">
+      <div class="ps-lbl">Tags</div>
+      <div class="tags">${(s.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>
+
+    <div class="ps">
+      <div class="ps-lbl">Strategy</div>
+      <div class="strat">${escHtml(s.strategy||'—')}</div>
+    </div>
+
+    ${s.key_insight ? `
+    <div class="ps">
+      <div class="ps-lbl">Key Insight</div>
+      <div class="insight">${escHtml(s.key_insight)}</div>
+    </div>` : ''}
+
+    ${s.common_mistakes ? `
+    <div class="ps">
+      <div class="ps-lbl">Common Mistakes</div>
+      <div class="mistake">${escHtml(s.common_mistakes)}</div>
+    </div>` : ''}
+  `;
+
+  document.getElementById('panel').classList.add('open');
+}
+
+function closePanel() {
+  document.getElementById('panel').classList.remove('open');
+  selIdx = -1;
+}
+
+document.getElementById('close-btn').addEventListener('click', closePanel);
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FILTERS + SEARCH
+// ─────────────────────────────────────────────────────────────────────────────
+let activeFilter = 'all', searchQ = '';
+
+function applyFilters() {
+  const q = searchQ.toLowerCase();
+  visIds = new Set(
+    allSkills
+      .filter(s => {
+        const tm = activeFilter === 'all' || s.problem_type === activeFilter;
+        const sm = !q ||
+          s.name.toLowerCase().includes(q) ||
+          (s.description||'').toLowerCase().includes(q) ||
+          (s.tags||[]).some(t => t.toLowerCase().includes(q));
+        return tm && sm;
+      })
+      .map(s => s.id)
+  );
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    applyFilters();
+  });
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  searchQ = e.target.value;
+  applyFilters();
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STATS BAR
+// ─────────────────────────────────────────────────────────────────────────────
+function updateStats(skills) {
+  const n   = skills.length;
+  const avg = n ? skills.reduce((a,s)=>a+(s.score_history?.final||0), 0) / n : 0;
+  const uses = skills.reduce((a,s)=>a+(s.use_count||0), 0);
+  document.getElementById('s-total').textContent = n;
+  document.getElementById('s-avg').textContent   = n ? `${(avg*100).toFixed(0)}%` : '—';
+  document.getElementById('s-uses').textContent  = uses;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DATA LOADING
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadSkills() {
+  try {
+    const res = await fetch('http://localhost:8765/api/skills', {
+      signal: AbortSignal.timeout(2000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length) return data;
+    }
+  } catch (_) {}
+  console.info('[SkillAgent] Server not reachable — showing demo data.');
+  return DEMO;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────────────────
+async function init() {
+  resize();
+  window.addEventListener('resize', () => {
+    resize();
+    if (allSkills.length) buildGraph(allSkills);
+  });
+
+  const skills = await loadSkills();
+  allSkills = skills;
+  updateStats(skills);
+
+  visIds = new Set(skills.map(s => s.id));
+  buildGraph(skills);
+
+  // Hide loader
+  const ld = document.getElementById('loading');
+  ld.style.opacity = '0';
+  setTimeout(() => ld.style.display = 'none', 600);
+
+  draw();
+}
+
+init();
+</script>
+</body>
+</html>
